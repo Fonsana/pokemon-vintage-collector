@@ -67,6 +67,7 @@ footer{text-align:center;color:#718795;padding:20px;font-size:12px}
 <section id="shop" class="view active">
 <h1>Booster-Shop</h1><p class="sub">Wähle ein Set, kaufe ein Booster und entdecke deine nächsten Sammlerstücke.</p>
 <div class="notice">Vintage-Kartendaten · Die deutschen Kartenlisten und verfügbaren Scans werden beim Start aus dem TCGdex-Kartenarchiv geladen. Deine Sammlung bleibt lokal gespeichert.</div>
+<div class="notice" id="earnMoneyPanel" style="margin-top:14px"><b>💰 PokéDollar verdienen</b><p id="dailyRewardText" style="margin:8px 0">Täglicher Login-Bonus: 100 PokéDollar.</p><button class="primary" id="dailyRewardButton" type="button" onclick="claimDailyReward()">Tagesbonus abholen (+100)</button><p class="small" style="margin:8px 0 0">Zusätzlich erhältst du 10 PokéDollar für jede Karte, die du zum ersten Mal sammelst.</p></div>
 <div class="grid" id="packs"></div>
 </section>
 <section id="pokedex" class="view">
@@ -103,7 +104,7 @@ const sets=[
 ];
 const dex={'Safcon':['011','🪲'],'Smettbo':['012','🦋'],'Kokuna':['014','🪲'],'Bibor':['015','🐝'],'Taubsi':['016','🐦'],'Tauboga':['017','🪽'],'Tauboss':['018','🦅'],'Habitak':['021','🐦'],'Ibitak':['022','🦅'],'Rettan':['023','🐍'],'Sandan':['027','🦔'],'Sandamer':['028','🦔'],'Pixi':['036','🌙'],'Vulnona':['038','🦊'],'Knuddeluff':['040','🎤'],'Zubat':['041','🦇'],'Myrapla':['043','🌱'],'Duflor':['044','🌸'],'Parasek':['047','🍄'],'Omot':['049','🦋'],'Digda':['050','🌋'],'Snobilikat':['053','🐱'],'Enton':['054','🦆'],'Entoron':['055','🦆'],'Menki':['056','🐒'],'Rasaff':['057','🐒'],'Fukano':['058','🐕'],'Arkani':['059','🐕'],'Quapsel':['060','🐸'],'Quaputzi':['061','🐸'],'Quappo':['062','🥋'],'Kadabra':['064','🥄'],'Maschock':['067','💪'],'Knofensa':['069','🌿'],'Sarzenia':['071','🌿'],'Kleinstein':['074','🪨'],'Georok':['075','🪨'],'Ponita':['077','🐎'],'Gallopa':['078','🐎'],'Flegmon':['079','🦛'],'Lahmus':['080','🦛'],'Magnetilo':['081','🧲'],'Porenta':['083','🦆'],'Dodu':['084','🐦'],'Dodri':['085','🐦'],'Jurob':['086','🦭'],'Jugong':['087','🦭'],'Sleimok':['089','🟣'],'Muschas':['090','🐚'],'Austos':['091','🐚'],'Nebulak':['092','👻'],'Alpollo':['093','👻'],'Traumato':['096','💤'],'Krabby':['098','🦀'],'Kingler':['099','🦀'],'Voltobal':['100','🔴'],'Lektrobal':['101','💥'],'Owei':['102','🥚'],'Kokowei':['103','🌴'],'Tragosso':['104','💀'],'Knogga':['105','💀'],'Kicklee':['106','🥋'],'Nockchan':['107','🥊'],'Schlurp':['108','👅'],'Rihorn':['111','🦏'],'Rizeros':['112','🦏'],'Chaneira':['113','🥚'],'Tangela':['114','🌿'],'Kangama':['115','🦘'],'Seeper':['116','🐉'],'Seemon':['117','🐉'],'Goldini':['118','🐟'],'Golking':['119','🐟'],'Sterndu':['120','⭐'],'Starmie':['121','⭐'],'Pantimos':['122','🤹'],'Sichlor':['123','🦗'],'Rossana':['124','💃'],'Elektek':['125','⚡'],'Magmar':['126','🔥'],'Pinsir':['127','🪲'],'Tauros':['128','🐂'],'Karpador':['129','🐟'],'Aquana':['134','💧'],'Blitza':['135','⚡'],'Flamara':['136','🔥'],'Porygon':['137','💻'],'Lavados':['146','🔥'],'Dratini':['147','🐉'],'Dragonir':['148','🐉'],'Mew':['151','✨'],'Hornliu':['013','🐛'],
 'Bisasam':['001','🌱'],'Bisaknosp':['002','🌿'],'Bisaflor':['003','🌺'],'Glumanda':['004','🔥'],'Glutexo':['005','🦎'],'Glurak':['006','🐉'],'Schiggy':['007','🐢'],'Schillok':['008','🐢'],'Turtok':['009','💦'],'Raupy':['010','🐛'],'Pikachu':['025','⚡'],'Rattfratz':['019','🐀'],'Pummeluff':['039','🎤'],'Machollo':['066','💪'],'Abra':['063','🔮'],'Onix':['095','🪨'],'Piepi':['035','🌙'],'Vulpix':['037','🦊'],'Nidoran♀':['029','💜'],'Nidorina':['030','💜'],'Nidoqueen':['031','👑'],'Nidoran♂':['032','💙'],'Nidorino':['033','💙'],'Nidoking':['034','👑'],'Ultrigaria':['070','🌿'],'Giflor':['045','🌸'],'Paras':['046','🍄'],'Bluzuk':['048','🪲'],'Sleima':['088','🟣'],'Evoli':['133','🦊'],'Relaxo':['143','😴'],'Aerodactyl':['142','🦖'],'Arktos':['144','❄️'],'Amonitas':['138','🐚'],'Amoroso':['139','🐚'],'Kabuto':['140','🪲'],'Kabutops':['141','🦀'],'Geowaz':['076','🪨'],'Gengar':['094','👻'],'Smogon':['109','☠️'],'Smogmog':['110','☠️'],'Tentacha':['072','🪼'],'Tentoxa':['073','🪼'],'Lapras':['131','🦕'],'Ditto':['132','🟣'],'Zapdos':['145','⚡'],'Dragoran':['149','🐲'],'Rattikarl':['020','🐀'],'Golbat':['042','🦇'],'Hypno':['097','💤'],'Magneton':['082','🧲'],'Mauzi':['052','🐱'],'Simsala':['065','🥄'],'Garados':['130','🐉'],'Mewtu':['150','🧬'],'Slowbro':['080','🦛'],'Snorlax':['143','😴'],'Arbok':['024','🐍'],'Digdri':['051','🌋'],'Raichu':['026','⚡'],'Machomei':['068','💪'],'Endivie':['152','🍃'],'Lorblatt':['153','🍃'],'Meganie':['154','🌼'],'Feurigel':['155','🔥'],'Igelavar':['156','🔥'],'Tornupto':['157','🌋'],'Karnimani':['158','💧'],'Tyracroc':['159','💧'],'Impergator':['160','🐊'],'Pichu':['172','⚡'],'Lugia':['249','🪽'],'Togepi':['175','🥚'],'Togetic':['176','🪽'],'Sonnkern':['191','🌻'],'Hoppspross':['187','🌱'],'Felino':['194','💧'],'Flemmli':['255','🔥'],'Jungglut':['256','🔥'],'Lohgock':['257','🔥'],'Geckarbor':['252','🌿'],'Reptain':['253','🌿'],'Gewaldro':['254','🌳'],'Hydropi':['258','💧'],'Moorabbel':['259','💧'],'Sumpex':['260','🌊'],'Trasla':['280','🔮'],'Kirlia':['281','🔮'],'Guardevoir':['282','✨'],'Azurill':['298','💧'],'Barschwa':['349','🐟'],'Milotic':['350','🐍'],'Absol':['359','🌑']};
-const state={coins:500,inventory:{},history:[]};
+const state={coins:500,inventory:{},history:[],dailyRewardDate:null};
 const rarityPrice={Häufig:4,Ungewöhnlich:8,Selten:18,Holo:55};
 const $=id=>document.getElementById(id);
 function save(){
@@ -129,6 +130,7 @@ function load(){
       state.coins=Number.isFinite(Number(s.coins))?Number(s.coins):500;
       state.inventory=s.inventory;
       state.history=Array.isArray(s.history)?s.history:[];
+      state.dailyRewardDate=s.dailyRewardDate||null;
     }
   }catch(e){console.error('Spielstand konnte nicht geladen werden:',e)}
 }
@@ -166,7 +168,7 @@ function getAllCards(){
 }
 let allCards=getAllCards();
 function ownedCount(){return Object.values(state.inventory).reduce((a,b)=>a+b,0)}
-function update(){ if($('pokedexGrid'))renderPokedex(); $('coins').textContent=state.coins.toLocaleString('de-DE');renderBinder();renderSell();renderStats();save()}
+function update(){ if($('pokedexGrid'))renderPokedex(); $('coins').textContent=state.coins.toLocaleString('de-DE');renderEarnMoney();renderBinder();renderSell();renderStats();save()}
 function cardHTML(c,qty=1,extra=''){
  let d=dex[c.name]||['???','✨'],holo=c.variant.toLowerCase().includes('holo');
  const number=`${c.cardNo||'–'}${c.set.officialCount?'/'+c.set.officialCount:(c.set.id==='base'?'/102':'')}`;
@@ -198,6 +200,17 @@ function cardHTML(c,qty=1,extra=''){
  </div>`;
 }
 function renderPacks(){$('packs').innerHTML=sets.map(s=>`<div class="pack"><div class="packart ${s.cls||''} set-${s.id}">${s.boosterImage?`<img class="pack-image" src="${s.boosterImage}" alt="Booster-Artwork ${s.name}" onerror="this.remove()">`:''}<div class="pack-fallback">${s.name.toUpperCase()}<div>${s.era} · DEUTSCHE EDITION</div></div></div><div><b>${s.name}</b><div class="meta">Vintage-Booster · 5 Karten pro Pack</div></div><div class="price">${s.price} Poké-Dollar</div><button class="primary" onclick="openPack('${s.id}')">Booster kaufen & öffnen</button></div>`).join('')}
+function localDateKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function renderEarnMoney(){
+ const claimed=state.dailyRewardDate===localDateKey();
+ const btn=$('dailyRewardButton'),txt=$('dailyRewardText');
+ if(btn){btn.disabled=claimed;btn.textContent=claimed?'Tagesbonus bereits abgeholt':'Tagesbonus abholen (+100)';}
+ if(txt)txt.textContent=claimed?'Du hast deinen Tagesbonus heute bereits erhalten. Komm morgen wieder!':'Täglicher Login-Bonus: 100 PokéDollar – einmal pro Kalendertag.';
+}
+function claimDailyReward(){
+ if(state.dailyRewardDate===localDateKey()){renderEarnMoney();return;}
+ state.coins+=100;state.dailyRewardDate=localDateKey();update();
+}
 function openPack(id){let s=sets.find(x=>x.id===id);if(state.coins<s.price){alert('Du hast nicht genug Poké-Dollar. Verkaufe Duplikate, um Geld zu verdienen!');return}state.coins-=s.price;let pulls=[];for(let i=0;i<5;i++){let name=s.cards[Math.floor(Math.random()*s.cards.length)];let base=allCards.find(c=>c.set.id===s.id&&c.name===name);
 if(!base){alert('Die Kartendaten für dieses Set werden noch geladen. Bitte kurz warten.');state.coins+=s.price;save();return}
 const v=base.apiVariants||{normal:true,holo:false,reverse:false,firstEdition:false};
@@ -208,7 +221,7 @@ if(v.holo&&roll<.12) variant=edition?'1. Edition Holo':'Holo';
 else if(v.reverse&&roll>=.12&&roll<.22) variant=edition?'1. Edition Reverse-Holo':'Reverse-Holo';
 else if(edition) variant='1. Edition';
 let holo=variant.toLowerCase().includes('holo');
-let c={...base,variant,id:cardId(s,name,variant),price:base.price+(holo?45:variant==='Normal'?0:20)};state.inventory[c.id]=(state.inventory[c.id]||0)+1;pulls.push(c);state.history.push(c.id)}$('openTitle').textContent=`${s.name}-Booster geöffnet!`; $('reveals').innerHTML=pulls.map(c=>`<div class="reveal-card">${cardHTML(c,1)}</div>`).join('');$('opening').classList.add('show');update()}
+let c={...base,variant,id:cardId(s,name,variant),price:base.price+(holo?45:variant==='Normal'?0:20)};const previousCount=state.inventory[c.id]||0;state.inventory[c.id]=previousCount+1;if(previousCount===0)state.coins+=10;pulls.push(c);state.history.push(c.id)}$('openTitle').textContent=`${s.name}-Booster geöffnet!`; $('reveals').innerHTML=pulls.map(c=>`<div class="reveal-card">${cardHTML(c,1)}</div>`).join('');$('opening').classList.add('show');update()}
 function inventoryCards(){
  return Object.entries(state.inventory).filter(([id,q])=>q>0).map(([id,q])=>{
   let [sid,name,variant]=id.split('|');
