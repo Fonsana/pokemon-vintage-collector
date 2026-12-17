@@ -35,6 +35,7 @@ h1{font-size:clamp(26px,4vw,40px);margin:14px 0 6px}h2{margin:12px 0}.sub{color:
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}.stat{background:#ffffff0b;border:1px solid #ffffff17;border-radius:13px;padding:14px}.stat b{display:block;font-size:24px;color:var(--gold)}
 .notice{padding:12px 15px;border-radius:10px;background:#d9b85b1b;border:1px solid #d9b85b55;color:#f5dfa4;margin:14px 0}
 .overlay{position:fixed;inset:0;background:#050a0edb;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.overlay.show{display:flex}.modal{width:min(900px,100%);max-height:90vh;overflow:auto;background:#1b2b36;border:1px solid #ffffff2c;border-radius:20px;padding:22px;text-align:center}.reveals{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:20px 0}.reveal-card{animation:pop .35s ease both}@keyframes pop{from{opacity:0;transform:translateY(25px) scale(.9)}to{opacity:1;transform:none}}
+.wheel-panel{padding:clamp(16px,3vw,30px)}.wheel-layout{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:32px;align-items:center}.wheel-stage{width:min(100%,390px);aspect-ratio:1;position:relative;margin:auto}.prize-wheel{position:absolute;inset:10px;border:8px solid #e8c85e;border-radius:50%;background:conic-gradient(#e9c65e 0deg 30deg,#d95b4b 30deg 60deg,#5b9cbb 60deg 90deg,#6eaa73 90deg 120deg,#8c72b5 120deg 150deg,#e9c65e 150deg 180deg,#d95b4b 180deg 210deg,#5b9cbb 210deg 240deg,#6eaa73 240deg 270deg,#8c72b5 270deg 300deg,#e9c65e 300deg 330deg,#d95b4b 330deg 360deg);box-shadow:0 12px 30px #0008,inset 0 0 0 3px #fff8;transition:transform 5s cubic-bezier(.12,.72,.08,1);overflow:hidden}.wheel-label{position:absolute;left:50%;top:50%;width:74px;margin-left:-37px;margin-top:-12px;text-align:center;font-size:12px;font-weight:950;color:#17212a;text-shadow:0 1px 0 #fff8;transform:rotate(var(--a)) translateY(-137px) rotate(calc(-1 * var(--a)));pointer-events:none}.wheel-pointer{position:absolute;z-index:3;top:-2px;left:50%;transform:translateX(-50%);font-size:36px;color:#fff2a1;text-shadow:0 3px 6px #000;line-height:1}.wheel-center{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;display:grid;place-content:center;background:radial-gradient(circle,#fff3b0,#d49a32 70%);border:5px solid #fff0b0;color:#49300b;font-weight:1000;text-align:center;line-height:1.05;box-shadow:0 3px 12px #0008}.wheel-info h2{margin-top:0}.wheel-info button{margin:8px 0 12px;min-width:190px}.wheel-result{margin-top:14px;padding:14px;border:1px solid #e8c85e66;border-radius:12px;background:#e8c85e12;color:#ffe7a0;font-weight:850;min-height:54px}.wheel-result .small{font-weight:500}.wheel-card-reward{max-width:180px;margin:12px auto 0}@media(max-width:720px){.wheel-layout{grid-template-columns:1fr;gap:18px}.wheel-stage{width:min(100%,330px)}.wheel-label{transform:rotate(var(--a)) translateY(-112px) rotate(calc(-1 * var(--a)));font-size:10px}} 
 .empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed #ffffff30;border-radius:14px}
 .small{font-size:12px;color:var(--muted)}.sellrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff14}
 footer{text-align:center;color:#718795;padding:20px;font-size:12px}
@@ -54,7 +55,7 @@ footer{text-align:center;color:#718795;padding:20px;font-size:12px}
 <body>
 <header><div class="brand">POKÉMON <span>VINTAGE COLLECTOR</span><div class="small">Deine Reise durch die deutsche Vintage-Ära</div></div><div class="wallet">🪙 <span id="coins">500</span> Poké-Dollar <small id="saveStatus" style="display:block;font-size:10px;opacity:.75">Automatisches Speichern aktiv</small></div></header>
 <nav>
-<button class="active" data-view="shop">🛍️ Booster-Shop</button><button data-view="pokedex">📚 Pokédex 151</button><button data-view="binder">📖 Mein Binder</button><button data-view="sell">💰 Karten verkaufen</button><button data-view="collection">📊 Sammlung</button>
+<button class="active" data-view="shop">🛍️ Booster-Shop</button><button data-view="pokedex">📚 Pokédex 151</button><button data-view="binder">📖 Mein Binder</button><button data-view="sell">💰 Karten verkaufen</button><button data-view="wheel">🎡 Glücksrad</button><button data-view="collection">📊 Sammlung</button>
 </nav>
 <div class="save-tools">
  <span>💾 Spielstand sichern</span>
@@ -84,6 +85,20 @@ footer{text-align:center;color:#718795;padding:20px;font-size:12px}
 <h1>Karten verkaufen</h1><p class="sub">Verkaufe Duplikate, um neue Booster zu finanzieren. Eine Kopie jeder Karte bleibt automatisch geschützt.</p>
 <div class="panel"><div class="stats"><div class="stat"><span>Karten insgesamt</span><b id="sellTotal">0</b></div><div class="stat"><span>Verkaufsfähige Duplikate</span><b id="dupes">0</b></div><div class="stat"><span>Geschätzter Erlös</span><b id="sellValue">0 ₽</b></div></div><div id="sellList"></div><div class="controls" style="margin-top:16px"><button class="primary" id="sellAll">Alle Duplikate verkaufen</button></div></div>
 </section>
+<section id="wheel" class="view">
+<h1>Pokémon-Glücksrad</h1><p class="sub">Drehe das Rad und sichere dir PokéDollar oder eine Überraschungskarte!</p>
+<div class="panel wheel-panel">
+ <div class="wheel-layout">
+  <div class="wheel-stage"><div class="wheel-pointer">▼</div><div id="prizeWheel" class="prize-wheel"></div><div class="wheel-center">POKÉ<br>MON</div></div>
+  <div class="wheel-info">
+   <h2>Dein täglicher Dreh</h2><p id="wheelStatus">Ein kostenloser Dreh pro Kalendertag.</p>
+   <button class="primary" id="spinWheel" type="button" onclick="spinPrizeWheel()">🎡 Jetzt drehen!</button>
+   <p class="small">Mögliche Gewinne: 25–500 PokéDollar, Pokémon-Karten, seltene Karten und Holo-Karten. Jeder Dreh ist kostenlos.</p>
+   <div id="wheelResult" class="wheel-result" aria-live="polite">Viel Glück, Trainer!</div>
+  </div>
+ </div>
+</div>
+</section>
 <section id="collection" class="view">
 <h1>Sammlungsübersicht</h1><p class="sub">Verfolge deinen Weg zum vollständigen Vintage-Binder.</p>
 <div class="stats"><div class="stat"><span>Unterschiedliche Karten</span><b id="unique">0</b></div><div class="stat"><span>Karten im Besitz</span><b id="owned">0</b></div><div class="stat"><span>Holo-Karten</span><b id="holos">0</b></div><div class="stat"><span>Sammlungswert</span><b id="value">0 ₽</b></div></div>
@@ -104,7 +119,7 @@ const sets=[
 ];
 const dex={'Safcon':['011','🪲'],'Smettbo':['012','🦋'],'Kokuna':['014','🪲'],'Bibor':['015','🐝'],'Taubsi':['016','🐦'],'Tauboga':['017','🪽'],'Tauboss':['018','🦅'],'Habitak':['021','🐦'],'Ibitak':['022','🦅'],'Rettan':['023','🐍'],'Sandan':['027','🦔'],'Sandamer':['028','🦔'],'Pixi':['036','🌙'],'Vulnona':['038','🦊'],'Knuddeluff':['040','🎤'],'Zubat':['041','🦇'],'Myrapla':['043','🌱'],'Duflor':['044','🌸'],'Parasek':['047','🍄'],'Omot':['049','🦋'],'Digda':['050','🌋'],'Snobilikat':['053','🐱'],'Enton':['054','🦆'],'Entoron':['055','🦆'],'Menki':['056','🐒'],'Rasaff':['057','🐒'],'Fukano':['058','🐕'],'Arkani':['059','🐕'],'Quapsel':['060','🐸'],'Quaputzi':['061','🐸'],'Quappo':['062','🥋'],'Kadabra':['064','🥄'],'Maschock':['067','💪'],'Knofensa':['069','🌿'],'Sarzenia':['071','🌿'],'Kleinstein':['074','🪨'],'Georok':['075','🪨'],'Ponita':['077','🐎'],'Gallopa':['078','🐎'],'Flegmon':['079','🦛'],'Lahmus':['080','🦛'],'Magnetilo':['081','🧲'],'Porenta':['083','🦆'],'Dodu':['084','🐦'],'Dodri':['085','🐦'],'Jurob':['086','🦭'],'Jugong':['087','🦭'],'Sleimok':['089','🟣'],'Muschas':['090','🐚'],'Austos':['091','🐚'],'Nebulak':['092','👻'],'Alpollo':['093','👻'],'Traumato':['096','💤'],'Krabby':['098','🦀'],'Kingler':['099','🦀'],'Voltobal':['100','🔴'],'Lektrobal':['101','💥'],'Owei':['102','🥚'],'Kokowei':['103','🌴'],'Tragosso':['104','💀'],'Knogga':['105','💀'],'Kicklee':['106','🥋'],'Nockchan':['107','🥊'],'Schlurp':['108','👅'],'Rihorn':['111','🦏'],'Rizeros':['112','🦏'],'Chaneira':['113','🥚'],'Tangela':['114','🌿'],'Kangama':['115','🦘'],'Seeper':['116','🐉'],'Seemon':['117','🐉'],'Goldini':['118','🐟'],'Golking':['119','🐟'],'Sterndu':['120','⭐'],'Starmie':['121','⭐'],'Pantimos':['122','🤹'],'Sichlor':['123','🦗'],'Rossana':['124','💃'],'Elektek':['125','⚡'],'Magmar':['126','🔥'],'Pinsir':['127','🪲'],'Tauros':['128','🐂'],'Karpador':['129','🐟'],'Aquana':['134','💧'],'Blitza':['135','⚡'],'Flamara':['136','🔥'],'Porygon':['137','💻'],'Lavados':['146','🔥'],'Dratini':['147','🐉'],'Dragonir':['148','🐉'],'Mew':['151','✨'],'Hornliu':['013','🐛'],
 'Bisasam':['001','🌱'],'Bisaknosp':['002','🌿'],'Bisaflor':['003','🌺'],'Glumanda':['004','🔥'],'Glutexo':['005','🦎'],'Glurak':['006','🐉'],'Schiggy':['007','🐢'],'Schillok':['008','🐢'],'Turtok':['009','💦'],'Raupy':['010','🐛'],'Pikachu':['025','⚡'],'Rattfratz':['019','🐀'],'Pummeluff':['039','🎤'],'Machollo':['066','💪'],'Abra':['063','🔮'],'Onix':['095','🪨'],'Piepi':['035','🌙'],'Vulpix':['037','🦊'],'Nidoran♀':['029','💜'],'Nidorina':['030','💜'],'Nidoqueen':['031','👑'],'Nidoran♂':['032','💙'],'Nidorino':['033','💙'],'Nidoking':['034','👑'],'Ultrigaria':['070','🌿'],'Giflor':['045','🌸'],'Paras':['046','🍄'],'Bluzuk':['048','🪲'],'Sleima':['088','🟣'],'Evoli':['133','🦊'],'Relaxo':['143','😴'],'Aerodactyl':['142','🦖'],'Arktos':['144','❄️'],'Amonitas':['138','🐚'],'Amoroso':['139','🐚'],'Kabuto':['140','🪲'],'Kabutops':['141','🦀'],'Geowaz':['076','🪨'],'Gengar':['094','👻'],'Smogon':['109','☠️'],'Smogmog':['110','☠️'],'Tentacha':['072','🪼'],'Tentoxa':['073','🪼'],'Lapras':['131','🦕'],'Ditto':['132','🟣'],'Zapdos':['145','⚡'],'Dragoran':['149','🐲'],'Rattikarl':['020','🐀'],'Golbat':['042','🦇'],'Hypno':['097','💤'],'Magneton':['082','🧲'],'Mauzi':['052','🐱'],'Simsala':['065','🥄'],'Garados':['130','🐉'],'Mewtu':['150','🧬'],'Slowbro':['080','🦛'],'Snorlax':['143','😴'],'Arbok':['024','🐍'],'Digdri':['051','🌋'],'Raichu':['026','⚡'],'Machomei':['068','💪'],'Endivie':['152','🍃'],'Lorblatt':['153','🍃'],'Meganie':['154','🌼'],'Feurigel':['155','🔥'],'Igelavar':['156','🔥'],'Tornupto':['157','🌋'],'Karnimani':['158','💧'],'Tyracroc':['159','💧'],'Impergator':['160','🐊'],'Pichu':['172','⚡'],'Lugia':['249','🪽'],'Togepi':['175','🥚'],'Togetic':['176','🪽'],'Sonnkern':['191','🌻'],'Hoppspross':['187','🌱'],'Felino':['194','💧'],'Flemmli':['255','🔥'],'Jungglut':['256','🔥'],'Lohgock':['257','🔥'],'Geckarbor':['252','🌿'],'Reptain':['253','🌿'],'Gewaldro':['254','🌳'],'Hydropi':['258','💧'],'Moorabbel':['259','💧'],'Sumpex':['260','🌊'],'Trasla':['280','🔮'],'Kirlia':['281','🔮'],'Guardevoir':['282','✨'],'Azurill':['298','💧'],'Barschwa':['349','🐟'],'Milotic':['350','🐍'],'Absol':['359','🌑']};
-const state={coins:500,inventory:{},history:[],dailyRewardDate:null};
+const state={coins:500,inventory:{},history:[],dailyRewardDate:null,dailySpinDate:null};
 const rarityPrice={Häufig:4,Ungewöhnlich:8,Selten:18,Holo:55};
 const $=id=>document.getElementById(id);
 function save(){
@@ -130,7 +145,7 @@ function load(){
       state.coins=Number.isFinite(Number(s.coins))?Number(s.coins):500;
       state.inventory=s.inventory;
       state.history=Array.isArray(s.history)?s.history:[];
-      state.dailyRewardDate=s.dailyRewardDate||null;
+      state.dailyRewardDate=s.dailyRewardDate||null;\n      state.dailySpinDate=s.dailySpinDate||null;
     }
   }catch(e){console.error('Spielstand konnte nicht geladen werden:',e)}
 }
@@ -200,6 +215,68 @@ function cardHTML(c,qty=1,extra=''){
  </div>`;
 }
 function renderPacks(){$('packs').innerHTML=sets.map(s=>`<div class="pack"><div class="packart ${s.cls||''} set-${s.id}">${s.boosterImage?`<img class="pack-image" src="${s.boosterImage}" alt="Booster-Artwork ${s.name}" onerror="this.remove()">`:''}<div class="pack-fallback">${s.name.toUpperCase()}<div>${s.era} · DEUTSCHE EDITION</div></div></div><div><b>${s.name}</b><div class="meta">Vintage-Booster · 5 Karten pro Pack</div></div><div class="price">${s.price} Poké-Dollar</div><button class="primary" onclick="openPack('${s.id}')">Booster kaufen & öffnen</button></div>`).join('')}
+const wheelPrizes=[
+ {type:'coins',amount:25,label:'25 ₽',weight:2},
+ {type:'coins',amount:50,label:'50 ₽',weight:2},
+ {type:'coins',amount:25,label:'25 ₽',weight:2},
+ {type:'coins',amount:100,label:'100 ₽',weight:1},
+ {type:'coins',amount:50,label:'50 ₽',weight:2},
+ {type:'card',rarity:'Häufig',label:'Karte',weight:1},
+ {type:'coins',amount:150,label:'150 ₽',weight:1},
+ {type:'card',rarity:'Selten',label:'Seltene Karte',weight:1},
+ {type:'coins',amount:50,label:'50 ₽',weight:2},
+ {type:'card',rarity:'Holo',label:'Holo!',weight:1},
+ {type:'coins',amount:250,label:'250 ₽',weight:1},
+ {type:'coins',amount:500,label:'JACKPOT',weight:0.5}
+];
+function renderWheel(){
+ const wheel=$('prizeWheel');if(!wheel||wheel.dataset.ready)return;
+ wheel.innerHTML=wheelPrizes.map((p,i)=>`<div class="wheel-label" style="--a:${i*30+15}deg">${p.label}</div>`).join('');
+ wheel.dataset.ready='true';
+ renderWheelStatus();
+}
+function renderWheelStatus(){
+ const used=state.dailySpinDate===localDateKey();
+ const btn=$('spinWheel'),status=$('wheelStatus');
+ if(btn){btn.disabled=used;btn.textContent=used?'Morgen wieder drehen':'🎡 Jetzt drehen!';}
+ if(status)status.textContent=used?'Du hast deinen Dreh heute bereits genutzt. Komm morgen wieder!':'Ein kostenloser Dreh pro Kalendertag.';
+}
+function spinPrizeWheel(){
+ if(state.dailySpinDate===localDateKey()){renderWheelStatus();return;}
+ const btn=$('spinWheel'),wheel=$('prizeWheel'),result=$('wheelResult');
+ if(!wheel||wheel.dataset.spinning==='true')return;
+ wheel.dataset.spinning='true';if(btn)btn.disabled=true;
+ if(result)result.textContent='Das Rad dreht sich …';
+ const total=wheelPrizes.reduce((n,p)=>n+p.weight,0);
+ let roll=Math.random()*total,index=0;
+ for(let i=0;i<wheelPrizes.length;i++){roll-=wheelPrizes[i].weight;if(roll<0){index=i;break;}}
+ const prize=wheelPrizes[index];
+ const rotation=2160+(360-(index*30+15));
+ wheel.style.transform=`rotate(${rotation}deg)`;
+ setTimeout(()=>{
+  let card=null,message='';
+  if(prize.type==='coins'){
+   state.coins+=prize.amount;message=`🎉 Du gewinnst ${prize.amount} PokéDollar!`;
+  }else{
+   const candidates=allCards.filter(c=>{
+    const r=String(c.rarity||'').toLowerCase();
+    return prize.rarity==='Häufig'?r==='häufig'||r==='common':prize.rarity==='Selten'?(r==='selten'||r==='rare'):r.includes('holo');
+   });
+   const pool=candidates.length?candidates:allCards;
+   if(pool.length){
+    const base=pool[Math.floor(Math.random()*pool.length)];
+    card={...base,id:cardId(base.set,base.name,prize.rarity==='Holo'?'Holo':'Normal'),variant:prize.rarity==='Holo'?'Holo':'Normal'};
+    const old=state.inventory[card.id]||0;state.inventory[card.id]=old+1;
+    if(old===0)state.coins+=10;
+    state.history.push(card.id);
+    message=`🎉 Du gewinnst eine ${prize.rarity==='Holo'?'Holo-Karte':prize.rarity==='Selten'?'seltene Karte':'Pokémon-Karte'}: ${card.name}!`;
+   }else{state.coins+=50;message='Das Kartenarchiv lädt noch. Du erhältst ersatzweise 50 PokéDollar.';}
+  }
+  state.dailySpinDate=localDateKey();
+  if(result)result.innerHTML=message+(card?'<div class="wheel-card-reward">'+cardHTML(card,1)+'</div>':'');
+  wheel.dataset.spinning='false';renderWheelStatus();update();
+ },5100);
+}
 function localDateKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function renderEarnMoney(){
  const claimed=state.dailyRewardDate===localDateKey();
