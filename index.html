@@ -136,6 +136,7 @@ function save(){
     console.error('Spielstand konnte nicht gespeichert werden:',e);
   }
 }
+// Build-Fix: erzwingt eine frische GitHub-Pages-Auslieferung nach dem Syntaxfehler.
 function load(){
   try{
     const raw=localStorage.getItem('pvc-save');
