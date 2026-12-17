@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon Vintage Collector</title>
+<style>
+:root{--bg:#101820;--panel:#1b2a36;--panel2:#243746;--gold:#f3c969;--muted:#a9bac6;--ink:#17212a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#263d4c,#101820 55%);color:#f5f7f8;font:15px/1.45 system-ui,Segoe UI,sans-serif}
+header{padding:20px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid #ffffff20;background:#0d1720cc;position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
+.brand{font-weight:900;letter-spacing:1.5px}.brand span{color:var(--gold)}.wallet{background:#263846;border:1px solid #526777;border-radius:999px;padding:9px 16px;color:var(--gold);font-weight:800}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:16px clamp(16px,4vw,48px);max-width:1300px;margin:auto}
+button{border:0;border-radius:10px;padding:11px 16px;font-weight:750;cursor:pointer;background:#344b5c;color:#fff;transition:.15s}button:hover{filter:brightness(1.15);transform:translateY(-1px)}button.active,.primary{background:var(--gold);color:#242016}button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+main{max-width:1300px;margin:auto;padding:8px clamp(16px,4vw,48px) 50px}.view{display:none}.view.active{display:block}
+h1{font-size:clamp(26px,4vw,40px);margin:14px 0 6px}h2{margin:12px 0}.sub{color:var(--muted);margin:0 0 22px}
+.panel{background:linear-gradient(145deg,#203442,#192833);border:1px solid #ffffff19;border-radius:18px;padding:20px;box-shadow:0 12px 35px #0003}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.pack{border-radius:16px;padding:16px;background:linear-gradient(150deg,#324b5b,#192833);border:1px solid #ffffff24;display:flex;flex-direction:column;gap:12px}
+.packart{height:170px;border-radius:12px;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,#f9db8a,#a94c37 65%,#452d35);color:#291d1b;font-weight:950;font-size:23px;text-shadow:0 1px #fff8;box-shadow:inset 0 0 25px #0004}
+.packart.neo{background:radial-gradient(circle,#b8d5ed,#526e9e 60%,#222b4b)}.packart.ex{background:radial-gradient(circle,#b9e6d3,#327e73 60%,#173b42)}
+.meta{color:var(--muted);font-size:13px}.price{color:var(--gold);font-weight:900;font-size:18px}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;margin-top:18px}
+.poke-card{position:relative;min-height:235px;border-radius:13px;padding:8px;background:linear-gradient(145deg,#f6e8bd,#cba85d);color:#20252a;border:4px solid #d9c18a;box-shadow:0 7px 15px #0005;display:flex;flex-direction:column;gap:5px}
+.poke-card.holo{background:linear-gradient(135deg,#d9eaff,#f6e8bd,#f0c4e6,#d5f1d9);border-color:#e8d8a4}
+.poke-card.has-image{padding:7px;min-height:300px;overflow:hidden;background:linear-gradient(145deg,#f6e8bd,#cba85d);border:4px solid #d9c18a;gap:6px;display:flex;flex-direction:column;color:#20252a}
+.poke-card.has-image .card-art-wrap{position:relative;height:190px;min-height:190px;width:100%;border-radius:8px;overflow:hidden;background:radial-gradient(circle,#fff,#d5d9d3 70%,#a7b3a9);border:1px solid #8e805e;display:grid;place-items:center}
+.poke-card.has-image .card-art-wrap img{display:block;width:100%;height:100%;object-fit:contain}.poke-card.has-image .image-language-tag{position:absolute;top:6px;right:6px;z-index:2;background:#1d3443dd;color:#fff;border-radius:4px;padding:3px 5px;font-size:8px;font-weight:900;letter-spacing:.4px}
+.poke-card.has-image .card-art-wrap .art-placeholder{display:none;width:100%;height:100%;place-items:center;font-size:64px;background:radial-gradient(circle,#fff9,#a5b8b2 65%,#657e80)}
+.poke-card.has-image .card-art-wrap[data-missing='true']::after{content:'Illustration konnte nicht geladen werden';position:absolute;left:8px;right:8px;bottom:5px;text-align:center;font-size:9px;color:#46515a;background:#ffffffc9;border-radius:4px;padding:3px}.poke-card.has-image .image-caption{margin-top:auto;padding:6px 7px;background:#1d3443;color:#fff;border-radius:6px;font-size:10px;font-weight:800;display:flex;justify-content:space-between;gap:5px}
+#reveals .reveal-card{min-width:0}#reveals .poke-card{width:100%}
+
+.poke-card.rare{border-color:#f6d76d;box-shadow:0 0 0 2px #f6d76d66,0 8px 18px #0006}
+.card-top{display:flex;justify-content:space-between;font-size:11px;font-weight:900}.art{height:118px;border-radius:7px;background:radial-gradient(circle at 50% 45%,#fff9,#a5b8b2 65%,#657e80);display:grid;place-items:center;font-size:57px;border:1px solid #786d51}.holo .art{background:conic-gradient(from 20deg,#d6efff,#fff1bc,#e9d4f8,#d6f4df,#d6efff)}
+.card-name{font-weight:950;font-size:17px}.card-bottom{margin-top:auto;border-top:1px solid #7e704f;padding-top:5px;display:flex;justify-content:space-between;font-size:10px;font-weight:800}
+.tag{position:absolute;right:7px;top:34px;background:#1d3443;color:#fff;padding:3px 6px;border-radius:5px;font-size:9px;font-weight:900}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.controls select,.controls input{background:#15232d;color:#fff;border:1px solid #526777;border-radius:9px;padding:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}.stat{background:#ffffff0b;border:1px solid #ffffff17;border-radius:13px;padding:14px}.stat b{display:block;font-size:24px;color:var(--gold)}
+.notice{padding:12px 15px;border-radius:10px;background:#d9b85b1b;border:1px solid #d9b85b55;color:#f5dfa4;margin:14px 0}
+.overlay{position:fixed;inset:0;background:#050a0edb;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.overlay.show{display:flex}.modal{width:min(900px,100%);max-height:90vh;overflow:auto;background:#1b2b36;border:1px solid #ffffff2c;border-radius:20px;padding:22px;text-align:center}.reveals{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:20px 0}.reveal-card{animation:pop .35s ease both}@keyframes pop{from{opacity:0;transform:translateY(25px) scale(.9)}to{opacity:1;transform:none}}
+.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed #ffffff30;border-radius:14px}
+.small{font-size:12px;color:var(--muted)}.sellrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff14}
+footer{text-align:center;color:#718795;padding:20px;font-size:12px}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.packart{height:130px}.poke-card{min-height:215px}.art{height:100px}}
+
+.dexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:18px}
+.dex-tile{background:linear-gradient(145deg,#f4e7b5,#d8bd70);border:2px solid #e8d99a;border-radius:13px;padding:10px;color:#1c2630;text-align:center;box-shadow:0 5px 12px #0003}
+.dex-tile img{width:100%;height:112px;object-fit:contain;display:block}
+.dex-tile .dex-emoji{height:112px;display:grid;place-items:center;font-size:54px}
+.dex-tile b{display:block;margin-top:5px}
+.dex-tile small{color:#594f3c}
+.dex-tile.owned{outline:2px solid #d5b34a}
+.save-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px auto 18px;max-width:1180px;padding:10px 14px;background:#243744;border:1px solid #536674;border-radius:12px;color:#f5e8bd}
+.save-tools button,.import-label{background:#e8c85e;color:#172631;border:0;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer;font:inherit}
+.save-tools small{width:100%;color:#b8c5ce;font-size:12px}
+</style></head>
+<body>
+<header><div class="brand">POKÉMON <span>VINTAGE COLLECTOR</span><div class="small">Deine Reise durch die deutsche Vintage-Ära</div></div><div class="wallet">🪙 <span id="coins">500</span> Poké-Dollar <small id="saveStatus" style="display:block;font-size:10px;opacity:.75">Automatisches Speichern aktiv</small></div></header>
+<nav>
+<button class="active" data-view="shop">🛍️ Booster-Shop</button><button data-view="pokedex">📚 Pokédex 151</button><button data-view="binder">📖 Mein Binder</button><button data-view="sell">💰 Karten verkaufen</button><button data-view="collection">📊 Sammlung</button>
+</nav>
+<div class="save-tools">
+ <span>💾 Spielstand sichern</span>
+ <button id="exportSave" type="button">Spielstand exportieren</button>
+ <label class="import-label" for="importSave">Spielstand importieren</label>
+ <input id="importSave" type="file" accept="application/json,.json" hidden>
+ <small>So kannst du deine Sammlung in eine neue Spielversion übernehmen.</small>
+</div>
+<main>
+<section id="shop" class="view active">
+<h1>Booster-Shop</h1><p class="sub">Wähle ein Set, kaufe ein Booster und entdecke deine nächsten Sammlerstücke.</p>
+<div class="notice">Vintage-Kartendaten · Die deutschen Kartenlisten und verfügbaren Scans werden beim Start aus dem TCGdex-Kartenarchiv geladen. Deine Sammlung bleibt lokal gespeichert.</div>
+<div class="grid" id="packs"></div>
+</section>
+<section id="pokedex" class="view">
+<h1>Kanto-Pokédex</h1><p class="sub">Alle 151 Pokémon der ersten Generation – mit Illustration und deutscher Nummer.</p>
+<div class="controls"><input id="pokedexSearch" type="search" placeholder="Pokémon suchen …"><select id="pokedexFilter"><option value="all">Alle 151 Pokémon</option><option value="owned">Karte bereits gesammelt</option><option value="missing">Karte noch nicht gesammelt</option></select></div>
+<div id="pokedexGrid" class="dexgrid"></div>
+</section>
+<section id="binder" class="view">
+<h1>Mein Binder</h1><p class="sub">Deine Sammlung – jede gezogene Variante wird hier abgelegt.</p>
+<div class="controls"><select id="binderSet"><option value="all">Alle Sets</option></select><select id="binderRarity"><option value="all">Alle Seltenheiten</option><option>Häufig</option><option>Ungewöhnlich</option><option>Selten</option><option>Holo</option></select><select id="binderSort"><option value="number">Pokédex-Reihenfolge</option><option value="name">Name</option><option value="rarity">Seltenheit</option></select></div>
+<div id="binderCards" class="cardgrid"></div>
+</section>
+<section id="sell" class="view">
+<h1>Karten verkaufen</h1><p class="sub">Verkaufe Duplikate, um neue Booster zu finanzieren. Eine Kopie jeder Karte bleibt automatisch geschützt.</p>
+<div class="panel"><div class="stats"><div class="stat"><span>Karten insgesamt</span><b id="sellTotal">0</b></div><div class="stat"><span>Verkaufsfähige Duplikate</span><b id="dupes">0</b></div><div class="stat"><span>Geschätzter Erlös</span><b id="sellValue">0 ₽</b></div></div><div id="sellList"></div><div class="controls" style="margin-top:16px"><button class="primary" id="sellAll">Alle Duplikate verkaufen</button></div></div>
+</section>
+<section id="collection" class="view">
+<h1>Sammlungsübersicht</h1><p class="sub">Verfolge deinen Weg zum vollständigen Vintage-Binder.</p>
+<div class="stats"><div class="stat"><span>Unterschiedliche Karten</span><b id="unique">0</b></div><div class="stat"><span>Karten im Besitz</span><b id="owned">0</b></div><div class="stat"><span>Holo-Karten</span><b id="holos">0</b></div><div class="stat"><span>Sammlungswert</span><b id="value">0 ₽</b></div></div>
+<div class="panel"><h2>Dein Fortschritt</h2><div style="height:14px;background:#101b23;border-radius:99px;overflow:hidden"><div id="progress" style="height:100%;width:0;background:linear-gradient(90deg,#d5a947,#f6df91)"></div></div><p id="progressText" class="small">Noch keine Karten gesammelt.</p><h2>Set-Übersicht</h2><div id="setProgress"></div></div>
+</section>
+</main>
+<div class="overlay" id="opening"><div class="modal"><h1 id="openTitle">Booster geöffnet!</h1><p class="sub">Deine gezogenen Karten</p><div class="reveals" id="reveals"></div><button class="primary" id="closeOpen">In den Binder legen</button></div></div>
+<footer>Fan-made Sammelspiel-Prototyp · Nicht mit Nintendo, Creatures oder The Pokémon Company verbunden.</footer>
+<script>
+const sets=[
+{id:'base',apiId:'base1',name:'Basis-Set',era:'1999',price:100,cls:'',cards:['Bisasam','Bisaknosp','Bisaflor','Glumanda','Glutexo','Glurak','Schiggy','Schillok','Turtok','Pikachu','Rattfratz','Machollo','Abra','Onix','Raupy','Hornliu']},
+{id:'jungle',apiId:'base2',name:'Dschungel',era:'1999',price:120,cls:'neo',cards:['Piepi','Vulpix','Nidoran♀','Nidorina','Nidoqueen','Nidoran♂','Nidorino','Nidoking','Pummeluff','Ultrigaria','Giflor','Paras','Bluzuk','Sleima','Evoli','Relaxo']},
+{id:'fossil',apiId:'base3',name:'Fossil',era:'2000',price:130,cls:'ex',cards:['Aerodactyl','Arktos','Amonitas','Amoroso','Kabuto','Kabutops','Geowaz','Gengar','Smogon','Smogmog','Tentacha','Tentoxa','Lapras','Ditto','Zapdos','Dragoran']},
+{id:'rocket',apiId:'base5',name:'Team Rocket',era:'2000',price:150,cls:'',cards:['Rattikarl','Golbat','Hypno','Magneton','Mauzi','Simsala','Garados','Glurak','Mewtu','Slowbro','Snorlax','Arbok','Digdri','Raichu','Machomei','Turtok']},
+{id:'gymheroes',apiId:'gym1',name:'Gym Heroes',era:'2000',price:160,cls:'neo',cards:['Mistys Enton','Brocks Onix','Erikas Dratini','Lt. Surges Pikachu']},
+{id:'gymchallenge',apiId:'gym2',name:'Gym Challenge',era:'2000',price:170,cls:'neo',cards:['Blaine','Giovannis Machamp','Misty','Sabrinas Gengar']},
+{id:'neo',apiId:'neo1',name:'Neo Genesis',era:'2001',price:180,cls:'neo',cards:['Endivie','Lorblatt','Meganie','Feurigel','Igelavar','Tornupto','Karnimani','Tyracroc','Impergator','Pichu','Lugia','Togepi','Togetic','Sonnkern','Hoppspross','Felino']}
+];
+const dex={'Safcon':['011','🪲'],'Smettbo':['012','🦋'],'Kokuna':['014','🪲'],'Bibor':['015','🐝'],'Taubsi':['016','🐦'],'Tauboga':['017','🪽'],'Tauboss':['018','🦅'],'Habitak':['021','🐦'],'Ibitak':['022','🦅'],'Rettan':['023','🐍'],'Sandan':['027','🦔'],'Sandamer':['028','🦔'],'Pixi':['036','🌙'],'Vulnona':['038','🦊'],'Knuddeluff':['040','🎤'],'Zubat':['041','🦇'],'Myrapla':['043','🌱'],'Duflor':['044','🌸'],'Parasek':['047','🍄'],'Omot':['049','🦋'],'Digda':['050','🌋'],'Snobilikat':['053','🐱'],'Enton':['054','🦆'],'Entoron':['055','🦆'],'Menki':['056','🐒'],'Rasaff':['057','🐒'],'Fukano':['058','🐕'],'Arkani':['059','🐕'],'Quapsel':['060','🐸'],'Quaputzi':['061','🐸'],'Quappo':['062','🥋'],'Kadabra':['064','🥄'],'Maschock':['067','💪'],'Knofensa':['069','🌿'],'Sarzenia':['071','🌿'],'Kleinstein':['074','🪨'],'Georok':['075','🪨'],'Ponita':['077','🐎'],'Gallopa':['078','🐎'],'Flegmon':['079','🦛'],'Lahmus':['080','🦛'],'Magnetilo':['081','🧲'],'Porenta':['083','🦆'],'Dodu':['084','🐦'],'Dodri':['085','🐦'],'Jurob':['086','🦭'],'Jugong':['087','🦭'],'Sleimok':['089','🟣'],'Muschas':['090','🐚'],'Austos':['091','🐚'],'Nebulak':['092','👻'],'Alpollo':['093','👻'],'Traumato':['096','💤'],'Krabby':['098','🦀'],'Kingler':['099','🦀'],'Voltobal':['100','🔴'],'Lektrobal':['101','💥'],'Owei':['102','🥚'],'Kokowei':['103','🌴'],'Tragosso':['104','💀'],'Knogga':['105','💀'],'Kicklee':['106','🥋'],'Nockchan':['107','🥊'],'Schlurp':['108','👅'],'Rihorn':['111','🦏'],'Rizeros':['112','🦏'],'Chaneira':['113','🥚'],'Tangela':['114','🌿'],'Kangama':['115','🦘'],'Seeper':['116','🐉'],'Seemon':['117','🐉'],'Goldini':['118','🐟'],'Golking':['119','🐟'],'Sterndu':['120','⭐'],'Starmie':['121','⭐'],'Pantimos':['122','🤹'],'Sichlor':['123','🦗'],'Rossana':['124','💃'],'Elektek':['125','⚡'],'Magmar':['126','🔥'],'Pinsir':['127','🪲'],'Tauros':['128','🐂'],'Karpador':['129','🐟'],'Aquana':['134','💧'],'Blitza':['135','⚡'],'Flamara':['136','🔥'],'Porygon':['137','💻'],'Lavados':['146','🔥'],'Dratini':['147','🐉'],'Dragonir':['148','🐉'],'Mew':['151','✨'],'Hornliu':['013','🐛'],
+'Bisasam':['001','🌱'],'Bisaknosp':['002','🌿'],'Bisaflor':['003','🌺'],'Glumanda':['004','🔥'],'Glutexo':['005','🦎'],'Glurak':['006','🐉'],'Schiggy':['007','🐢'],'Schillok':['008','🐢'],'Turtok':['009','💦'],'Raupy':['010','🐛'],'Pikachu':['025','⚡'],'Rattfratz':['019','🐀'],'Pummeluff':['039','🎤'],'Machollo':['066','💪'],'Abra':['063','🔮'],'Onix':['095','🪨'],'Piepi':['035','🌙'],'Vulpix':['037','🦊'],'Nidoran♀':['029','💜'],'Nidorina':['030','💜'],'Nidoqueen':['031','👑'],'Nidoran♂':['032','💙'],'Nidorino':['033','💙'],'Nidoking':['034','👑'],'Ultrigaria':['070','🌿'],'Giflor':['045','🌸'],'Paras':['046','🍄'],'Bluzuk':['048','🪲'],'Sleima':['088','🟣'],'Evoli':['133','🦊'],'Relaxo':['143','😴'],'Aerodactyl':['142','🦖'],'Arktos':['144','❄️'],'Amonitas':['138','🐚'],'Amoroso':['139','🐚'],'Kabuto':['140','🪲'],'Kabutops':['141','🦀'],'Geowaz':['076','🪨'],'Gengar':['094','👻'],'Smogon':['109','☠️'],'Smogmog':['110','☠️'],'Tentacha':['072','🪼'],'Tentoxa':['073','🪼'],'Lapras':['131','🦕'],'Ditto':['132','🟣'],'Zapdos':['145','⚡'],'Dragoran':['149','🐲'],'Rattikarl':['020','🐀'],'Golbat':['042','🦇'],'Hypno':['097','💤'],'Magneton':['082','🧲'],'Mauzi':['052','🐱'],'Simsala':['065','🥄'],'Garados':['130','🐉'],'Mewtu':['150','🧬'],'Slowbro':['080','🦛'],'Snorlax':['143','😴'],'Arbok':['024','🐍'],'Digdri':['051','🌋'],'Raichu':['026','⚡'],'Machomei':['068','💪'],'Endivie':['152','🍃'],'Lorblatt':['153','🍃'],'Meganie':['154','🌼'],'Feurigel':['155','🔥'],'Igelavar':['156','🔥'],'Tornupto':['157','🌋'],'Karnimani':['158','💧'],'Tyracroc':['159','💧'],'Impergator':['160','🐊'],'Pichu':['172','⚡'],'Lugia':['249','🪽'],'Togepi':['175','🥚'],'Togetic':['176','🪽'],'Sonnkern':['191','🌻'],'Hoppspross':['187','🌱'],'Felino':['194','💧'],'Flemmli':['255','🔥'],'Jungglut':['256','🔥'],'Lohgock':['257','🔥'],'Geckarbor':['252','🌿'],'Reptain':['253','🌿'],'Gewaldro':['254','🌳'],'Hydropi':['258','💧'],'Moorabbel':['259','💧'],'Sumpex':['260','🌊'],'Trasla':['280','🔮'],'Kirlia':['281','🔮'],'Guardevoir':['282','✨'],'Azurill':['298','💧'],'Barschwa':['349','🐟'],'Milotic':['350','🐍'],'Absol':['359','🌑']};
+const state={coins:500,inventory:{},history:[]};
+const rarityPrice={Häufig:4,Ungewöhnlich:8,Selten:18,Holo:55};
+const $=id=>document.getElementById(id);
+function save(){
+  try{
+    const payload=JSON.stringify({...state,savedAt:new Date().toISOString(),schemaVersion:2});
+    localStorage.setItem('pvc-save',payload);
+    const check=localStorage.getItem('pvc-save');
+    if(!check) throw new Error('Speicherprüfung fehlgeschlagen');
+    const status=document.getElementById('saveStatus');
+    if(status) status.textContent='Automatisch gespeichert';
+  }catch(e){
+    const status=document.getElementById('saveStatus');
+    if(status) status.textContent='Speichern fehlgeschlagen – bitte Spielstand exportieren';
+    console.error('Spielstand konnte nicht gespeichert werden:',e);
+  }
+}
+function load(){
+  try{
+    const raw=localStorage.getItem('pvc-save');
+    if(!raw) return;
+    const s=JSON.parse(raw);
+    if(s&&s.inventory&&typeof s.inventory==='object'){
+      state.coins=Number.isFinite(Number(s.coins))?Number(s.coins):500;
+      state.inventory=s.inventory;
+      state.history=Array.isArray(s.history)?s.history:[];
+    }
+  }catch(e){console.error('Spielstand konnte nicht geladen werden:',e)}
+}
+window.addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save();});
+function cardId(set,name,variant){return `${set.id}|${name}|${variant}`}
+// Deutsche Anzeige der Seltenheitsstufen aus den TCGdex-Kartendaten.
+const rarityDE={
+ 'Common':'Häufig','Uncommon':'Ungewöhnlich','Rare':'Selten',
+ 'Rare Holo':'Holo-Rar','Rare Holo EX':'Holo-Rar EX',
+ 'Rare Holo GX':'Holo-Rar GX','Rare Holo V':'Holo-Rar V',
+ 'Rare Holo VMAX':'Holo-Rar VMAX','Rare Holo VSTAR':'Holo-Rar VSTAR',
+ 'Rare Secret':'Secret Rare','Rare Ultra':'Ultra Rare',
+ 'Rare Rainbow':'Regenbogen-Rare','Rare Shiny':'Shiny-Rare',
+ 'Promo':'Promo','Amazing Rare':'Amazing Rare'
+};
+let baseApiCards={};
+function getAllCards(){
+ let out=[];
+ sets.forEach(s=>s.cards.forEach((name,i)=>{
+  let api=window.pvcApiCards?.[`${s.id}|${name}`] || (s.id==='base'?baseApiCards[name]:null);
+  let rawRarity=api?.rarity||null;
+  let rarity=rarityDE[rawRarity]||rawRarity|| (i%9===0?'Selten':i%4===0?'Ungewöhnlich':'Häufig');
+  let cardNo=api?.localId || (s.id==='base'?germanBaseNumbers[name]:null);
+  let dexNo=dex[name]?.[0];
+  if(!dexNo){
+   const suffix=name.replace(/^(Misty|Brock|Erika|Lt\. Surge|Blaine|Giovanni|Sabrina)s?\s+/i,'').trim();
+   dexNo=dex[suffix]?.[0];
+  }
+  let fallbackImage=dexNo?`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${Number(dexNo)}.png`:null;
+  let imageUrl=api?.image?`${api.image}/high.webp`:fallbackImage;
+  out.push({id:cardId(s,name,'Normal'),name,set:s,variant:'Normal',rarity,rawRarity,price:rarityPrice[rarity]||(rarity.includes('Holo')?55:8),cardNo,imageUrl,apiId:api?.id,apiVariants:api?.variants||{normal:true,holo:false,reverse:false,firstEdition:false}});
+ }));
+ return out;
+}
+let allCards=getAllCards();
+function ownedCount(){return Object.values(state.inventory).reduce((a,b)=>a+b,0)}
+function update(){ if($('pokedexGrid'))renderPokedex(); $('coins').textContent=state.coins.toLocaleString('de-DE');renderBinder();renderSell();renderStats();save()}
+function cardHTML(c,qty=1,extra=''){
+ let d=dex[c.name]||['???','✨'],holo=c.variant.toLowerCase().includes('holo');
+ const number=`${c.cardNo||'–'}${c.set.officialCount?'/'+c.set.officialCount:(c.set.id==='base'?'/102':'')}`;
+ const shellClass=`poke-card ${c.imageUrl?'has-image':''} ${holo?'holo':''} ${c.rarity==='Selten'?'rare':''} ${extra}`;
+ if(c.imageUrl){
+  const n=String(Number(dex[c.name]?.[0])).padStart(3,'0');
+  const attempts=[c.imageUrl,
+   `https://assets.pokemon.com/assets/cms2/img/pokedex/full/${n}.png`,
+   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${Number(dex[c.name]?.[0])}.png`
+  ].filter(Boolean);
+  return `<div class="${shellClass}">
+   <div class="card-top"><span>${c.set.name}</span><span>${number}</span></div>
+   <div class="card-art-wrap">
+    <span class="image-language-tag">POKÉMON-ILLUSTRATION</span>
+    <img loading="lazy" src="${attempts[0]}" alt="${c.name} – Pokémon-Illustration"
+     data-attempts="${encodeURIComponent(JSON.stringify(attempts))}" data-index="0"
+     onerror="const a=JSON.parse(decodeURIComponent(this.dataset.attempts));let i=Number(this.dataset.index)+1;if(i<a.length){this.dataset.index=String(i);this.src=a[i];}else{this.style.display='none';this.nextElementSibling.style.display='grid';this.parentElement.dataset.missing='true';}">
+    <div class="art-placeholder">${d[1]}</div>
+   </div>
+   <div class="card-name">${c.name}</div>
+   <div class="image-caption"><span>${c.variant} · ${c.rarity}</span><span>×${qty}</span></div>
+  </div>`;
+ }
+ return `<div class="poke-card ${holo?'holo':''} ${c.rarity==='Selten'?'rare':''} ${extra}">
+  <div class="card-top"><span>${c.set.name}</span><span>${number}</span></div>
+  <div class="art">${d[1]}</div><div class="card-name">${c.name}</div>
+  <div class="small" style="color:#544b39">#${d[0]} · ${c.variant}</div>
+  <div class="card-bottom"><span>${c.rarity}</span><span>×${qty}</span></div>
+ </div>`;
+}
+function renderPacks(){$('packs').innerHTML=sets.map(s=>`<div class="pack"><div class="packart ${s.cls}" ${s.boosterImage?`style="background-image:linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,.28)),url('${s.boosterImage}');background-size:contain;background-position:center;background-repeat:no-repeat;background-color:#17232b"`:''}><div>${s.boosterImage?'':`POKÉMON<br>${s.name.toUpperCase()}<div style="font-size:12px;margin-top:12px">${s.era} · DEUTSCHE EDITION</div>`}</div></div><div><b>${s.name}</b><div class="meta">Vintage-Booster · 5 Karten pro Pack</div></div><div class="price">${s.price} Poké-Dollar</div><button class="primary" onclick="openPack('${s.id}')">Booster kaufen & öffnen</button></div>`).join('')}
+function openPack(id){let s=sets.find(x=>x.id===id);if(state.coins<s.price){alert('Du hast nicht genug Poké-Dollar. Verkaufe Duplikate, um Geld zu verdienen!');return}state.coins-=s.price;let pulls=[];for(let i=0;i<5;i++){let name=s.cards[Math.floor(Math.random()*s.cards.length)];let base=allCards.find(c=>c.set.id===s.id&&c.name===name);
+if(!base){alert('Die Kartendaten für dieses Set werden noch geladen. Bitte kurz warten.');state.coins+=s.price;save();return}
+const v=base.apiVariants||{normal:true,holo:false,reverse:false,firstEdition:false};
+let variant='Normal';
+const edition=v.firstEdition&&Math.random()<.22;
+const roll=Math.random();
+if(v.holo&&roll<.12) variant=edition?'1. Edition Holo':'Holo';
+else if(v.reverse&&roll>=.12&&roll<.22) variant=edition?'1. Edition Reverse-Holo':'Reverse-Holo';
+else if(edition) variant='1. Edition';
+let holo=variant.toLowerCase().includes('holo');
+let c={...base,variant,id:cardId(s,name,variant),price:base.price+(holo?45:variant==='Normal'?0:20)};state.inventory[c.id]=(state.inventory[c.id]||0)+1;pulls.push(c);state.history.push(c.id)}$('openTitle').textContent=`${s.name}-Booster geöffnet!`; $('reveals').innerHTML=pulls.map(c=>`<div class="reveal-card">${cardHTML(c,1)}</div>`).join('');$('opening').classList.add('show');update()}
+function inventoryCards(){
+ return Object.entries(state.inventory).filter(([id,q])=>q>0).map(([id,q])=>{
+  let [sid,name,variant]=id.split('|');
+  let set=sets.find(s=>s.id===sid)||{id:sid,name:sid||'Unbekanntes Set',cards:[]};
+  let base=allCards.find(c=>c.set.id===sid&&c.name===name);
+  // Bereits gespeicherte Karten bleiben sichtbar, auch bevor die Setdaten fertig geladen sind.
+  if(!base){
+   const api=window.pvcApiCards?.[`${sid}|${name}`];
+   const dexNo=dex[name]?.[0];
+   base={id:cardId(set,name,'Normal'),name,set,rarity:api?.rarity?(rarityDE[api.rarity]||api.rarity):'Häufig',
+    cardNo:api?.localId||null,imageUrl:api?.image?`${api.image}/high.webp`:(dexNo?`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${Number(dexNo)}.png`:null),
+    price:8,apiVariants:api?.variants||{}};
+  }
+  let holo=String(variant||'Normal').toLowerCase().includes('holo');
+  return {...base,id,variant:variant||'Normal',price:base.price+(holo?45:variant==='Normal'?0:20),qty:q};
+ });
+}
+function renderBinder(){let cards=inventoryCards();let set=$('binderSet').value,rarity=$('binderRarity').value,sort=$('binderSort').value;cards=cards.filter(c=>(set==='all'||c.set.id===set)&&(rarity==='all'||c.rarity===rarity));cards.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'de'):sort==='rarity'?b.price-a.price:(parseInt((dex[a.name]||['999'])[0])-parseInt((dex[b.name]||['999'])[0])));$('binderCards').innerHTML=cards.length?cards.map(c=>cardHTML(c,c.qty)).join(''):'<div class="empty" style="grid-column:1/-1">Dein Binder ist noch leer. Öffne dein erstes Booster!</div>'}
+function renderSell(){let cards=inventoryCards(),dupes=cards.filter(c=>c.qty>1);let count=dupes.reduce((n,c)=>n+c.qty-1,0),value=dupes.reduce((n,c)=>n+(c.qty-1)*c.price,0);$('sellTotal').textContent=ownedCount();$('dupes').textContent=count;$('sellValue').textContent=value+' ₽';$('sellList').innerHTML=dupes.length?dupes.map(c=>`<div class="sellrow"><div><b>${c.name}</b><div class="small">${c.set.name} · ${c.variant} · ${c.qty-1} verkaufbar</div></div><div class="controls"><span class="price">${c.price} ₽ / Stk.</span><button onclick="sellCard('${c.id.replaceAll("'","\\'")}')">1 verkaufen</button><button onclick="sellExtras('${c.id.replaceAll("'","\\'")}')">Alle</button></div></div>`).join(''):'<div class="empty">Keine verkaufbaren Duplikate vorhanden. Von jeder Karte bleibt mindestens ein Exemplar in deinem Binder.</div>'}
+function sellCard(id){let c=inventoryCards().find(x=>x.id===id);if(!c||c.qty<=1)return;state.inventory[id]--;state.coins+=c.price;update()}
+function sellExtras(id){let c=inventoryCards().find(x=>x.id===id);if(!c||c.qty<=1)return;state.coins+=(c.qty-1)*c.price;state.inventory[id]=1;update()}
+function renderStats(){let cards=inventoryCards(),unique=cards.length,holos=cards.filter(c=>c.variant==='Holo').reduce((n,c)=>n+c.qty,0),value=cards.reduce((n,c)=>n+c.qty*c.price,0);$('unique').textContent=unique;$('owned').textContent=ownedCount();$('holos').textContent=holos;$('value').textContent=value+' ₽';let pct=Math.round(unique/allCards.length*100);$('progress').style.width=Math.min(100,pct)+'%';$('progressText').textContent=`${unique} von ${allCards.length} Prototyp-Karten gesammelt (${pct} %).`; $('setProgress').innerHTML=sets.map(s=>{let have=cards.filter(c=>c.set.id===s.id).length;return `<div class="sellrow"><div><b>${s.name}</b><div class="small">${have} / ${s.cards.length} unterschiedliche Karten</div></div><b>${Math.round(have/s.cards.length*100)} %</b></div>`}).join('')}
+function renderPokedex(){
+ const query=($('pokedexSearch')?.value||'').trim().toLocaleLowerCase('de');
+ const filter=$('pokedexFilter')?.value||'all';
+ const entries=Object.entries(dex).map(([name,data])=>({name,no:Number(data[0]),emoji:data[1]}))
+  .filter(x=>x.no>=1&&x.no<=151)
+  .sort((a,b)=>a.no-b.no);
+ const seen=new Set(inventoryCards().map(c=>c.name));
+ const shown=entries.filter(x=>(!query||x.name.toLocaleLowerCase('de').includes(query)||String(x.no).includes(query))&&(filter==='all'||(filter==='owned'?seen.has(x.name):!seen.has(x.name))));
+ $('pokedexGrid').innerHTML=shown.map(x=>{
+  const n=String(x.no).padStart(3,'0');
+  const urls=[`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${x.no}.png`,`https://assets.pokemon.com/assets/cms2/img/pokedex/full/${n}.png`,`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${x.no}.png`];
+  return `<div class="dex-tile ${seen.has(x.name)?'owned':''}"><img loading="lazy" src="${urls[0]}" alt="${x.name}" onerror="let i=Number(this.dataset.i||0)+1;this.dataset.i=i;if(i<3)this.src=${'`'}${'${urls[i]||""}'}${'`'};else{this.style.display='none';this.nextElementSibling.style.display='grid'}"><div class="dex-emoji" style="display:none">${x.emoji}</div><b>${x.name}</b><small>#${String(x.no).padStart(3,'0')} · ${seen.has(x.name)?'Karte gesammelt':'Noch nicht gesammelt'}</small></div>`;
+ }).join('')||'<div class="empty">Keine Pokémon gefunden.</div>';
+}
+function exportSave(){
+ const payload={format:'pvc-save-v1',exportedAt:new Date().toISOString(),state};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='pokemon-vintage-spielstand.json';a.click();
+ URL.revokeObjectURL(url);
+}
+function importSave(file){
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const parsed=JSON.parse(reader.result);
+   const imported=parsed.state||parsed;
+   if(!imported||typeof imported!=='object'||!imported.inventory||!Number.isFinite(Number(imported.coins)))throw new Error('Ungültiger Spielstand');
+   if(!confirm('Den aktuellen Spielstand durch den importierten Spielstand ersetzen?'))return;
+   state.coins=Number(imported.coins);
+   state.inventory=imported.inventory;
+   state.history=Array.isArray(imported.history)?imported.history:[];
+   save();update();alert('Spielstand erfolgreich übernommen!');
+  }catch(e){alert('Die Datei ist kein gültiger Pokémon-Vintage-Spielstand.');}
+ };
+ reader.readAsText(file);
+}
+// Render the core shop immediately; optional controls must not block startup.
+try{renderPacks();}catch(e){console.error('Booster-Shop konnte nicht gerendert werden:',e);}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===b.dataset.view));update()}));
+if($('binderSet')) $('binderSet').innerHTML='<option value="all">Alle Sets</option>'+sets.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+if($('pokedexSearch')) $('pokedexSearch').addEventListener('input',renderPokedex);
+if($('pokedexFilter')) $('pokedexFilter').addEventListener('change',renderPokedex);
+['binderSet','binderRarity','binderSort'].forEach(id=>$(id)?.addEventListener('change',renderBinder));
+$('sellAll')?.addEventListener('click',()=>{let cards=inventoryCards().filter(c=>c.qty>1);if(!cards.length)return;cards.forEach(c=>{state.coins+=(c.qty-1)*c.price;state.inventory[c.id]=1});update()});
+$('closeOpen')?.addEventListener('click',()=>$('opening')?.classList.remove('show'));
+async function loadGermanBaseSet(){
+  const status=document.querySelector('.notice');
+  try{
+    status.textContent='Lade die deutschen Vintage-Kartensets und ordne die Kartenscans zu …';
+    let loaded=0, total=0;
+    for(const s of sets){
+      if(!s.apiId) continue;
+      const response=await fetch(`https://api.tcgdex.net/v2/de/sets/${s.apiId}`);
+      if(!response.ok) throw new Error(`${s.name}: HTTP ${response.status}`);
+      const setData=await response.json();
+      if(!Array.isArray(setData.cards)||!setData.cards.length) continue;
+      const details=[];
+      // Fetch card details sequentially in small batches to avoid browser/network overload.
+      for(let i=0;i<setData.cards.length;i+=8){
+        const batch=await Promise.all(setData.cards.slice(i,i+8).map(async brief=>{
+          try{
+            const r=await fetch(`https://api.tcgdex.net/v2/de/cards/${encodeURIComponent(brief.id)}`);
+            if(!r.ok) return brief;
+            return {...brief,...await r.json()};
+          }catch(e){return brief}
+        }));
+        details.push(...batch);
+      }
+      s.cards=details.map(c=>c.name).filter(Boolean);
+      s.boosterImage=setData.boosters?.find(b=>b.artwork_front)?.artwork_front||null;
+      s.logoImage=setData.logo?`${setData.logo}.png`:null;
+      s.officialCount=setData.cardCount?.official||setData.cardCount?.total||null;
+      for(const card of details){
+        if(!card.name) continue;
+        if(!window.pvcApiCards) window.pvcApiCards={};
+        window.pvcApiCards[`${s.id}|${card.name}`]={
+          id:card.id,
+          localId:String(card.localId??''),
+          image:card.image||briefImage(card),
+          rarity:card.rarity||null,
+          variants:card.variants||null
+        };
+      }
+      loaded++;
+      total+=details.length;
+    }
+    // Rebuild the catalogue from the German card data while keeping existing inventory IDs intact.
+    baseApiCards={};
+    for(const s of sets){
+      for(const name of s.cards){
+        const api=window.pvcApiCards?.[`${s.id}|${name}`];
+        if(api) baseApiCards[name]=api;
+      }
+    }
+    allCards=getAllCards();
+    status.textContent=`${loaded} Vintage-Sets geladen · ${total} deutsche Karten verfügbar. Die Kartenabbildungen werden direkt aus dem Kartenarchiv bezogen.`;
+    renderPacks();
+    update();
+  }catch(error){
+    status.textContent='Die Kartendaten konnten nicht vollständig geladen werden. Die lokale Demo bleibt spielbar; bitte Internetverbindung prüfen.';
+    console.warn('Kartendaten-Ladefehler:',error);
+  }
+}
+function briefImage(card){return card.image||null;}
+document.getElementById('exportSave')?.addEventListener('click',exportSave);document.getElementById('importSave')?.addEventListener('change',e=>{if(e.target.files[0])importSave(e.target.files[0]);e.target.value=''});
+try{load();renderPacks();update();loadGermanBaseSet();}catch(e){
+ console.error('Startfehler im Pokémon Vintage Collector:',e);
+ const notice=document.querySelector('.notice');
+ if(notice) notice.textContent='Startfehler: '+(e?.message||'Unbekannter Fehler')+'. Bitte Seite neu laden.';
+}
+</script></body></html>
