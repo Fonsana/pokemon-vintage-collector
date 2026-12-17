@@ -153,7 +153,7 @@ function getAllCards(){
   let api=window.pvcApiCards?.[`${s.id}|${name}`] || (s.id==='base'?baseApiCards[name]:null);
   let rawRarity=api?.rarity||null;
   let rarity=rarityDE[rawRarity]||rawRarity|| (i%9===0?'Selten':i%4===0?'Ungewöhnlich':'Häufig');
-  let cardNo=api?.localId || (s.id==='base'?germanBaseNumbers[name]:null);
+  let cardNo=api?.localId || (s.id==='base'?String(i+1):null);
   let dexNo=dex[name]?.[0];
   if(!dexNo){
    const suffix=name.replace(/^(Misty|Brock|Erika|Lt\. Surge|Blaine|Giovanni|Sabrina)s?\s+/i,'').trim();
