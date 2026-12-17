@@ -280,20 +280,44 @@ $('closeOpen')?.addEventListener('click',()=>$('opening')?.classList.remove('sho
 async function loadGermanBaseSet(){
   const status=document.querySelector('.notice');
   if(status) status.textContent='Lade Kartendaten aus dem Kartenarchiv …';
-  let loaded=0,total=0;
+  let loaded=0,total=0,englishFallback=0;
   const failed=[];
   for(const set of sets){
     if(!set.apiId) continue;
+    let language='de',setData=null;
     try{
-      const response=await fetch(`https://api.tcgdex.net/v2/de/sets/${set.apiId}`);
-      if(!response.ok) throw new Error(`HTTP ${response.status}`);
-      const setData=await response.json();
-      if(!Array.isArray(setData.cards)||!setData.cards.length) throw new Error('Keine Kartenliste erhalten');
+      let response=await fetch(`https://api.tcgdex.net/v2/de/sets/${set.apiId}`);
+      if(!response.ok) throw new Error(`Deutsch: HTTP ${response.status}`);
+      setData=await response.json();
+      if(!Array.isArray(setData.cards)||!setData.cards.length) throw new Error('Keine deutsche Kartenliste');
+    }catch(germanError){
+      // Gym Heroes und Gym Challenge wurden nie offiziell auf Deutsch veröffentlicht.
+      // Für diese Sets deshalb die originalen englischen Kartendaten verwenden.
+      if(set.apiId==='gym1'||set.apiId==='gym2'){
+        try{
+          language='en';
+          const response=await fetch(`https://api.tcgdex.net/v2/en/sets/${set.apiId}`);
+          if(!response.ok) throw new Error(`Englisch: HTTP ${response.status}`);
+          setData=await response.json();
+          if(!Array.isArray(setData.cards)||!setData.cards.length) throw new Error('Keine englische Kartenliste');
+          englishFallback++;
+        }catch(englishError){
+          console.warn('Gym-Set konnte auch auf Englisch nicht geladen werden:',set.name,englishError);
+          failed.push(set.name);
+          continue;
+        }
+      }else{
+        console.warn('Set konnte nicht geladen werden:',set.name,germanError);
+        failed.push(set.name);
+        continue;
+      }
+    }
+    try{
       const details=[];
       for(let i=0;i<setData.cards.length;i+=8){
         const batch=await Promise.all(setData.cards.slice(i,i+8).map(async brief=>{
           try{
-            const r=await fetch(`https://api.tcgdex.net/v2/de/cards/${encodeURIComponent(brief.id)}`);
+            const r=await fetch(`https://api.tcgdex.net/v2/${language}/cards/${encodeURIComponent(brief.id)}`);
             if(!r.ok) return brief;
             return {...brief,...await r.json()};
           }catch(e){return brief}
@@ -316,7 +340,7 @@ async function loadGermanBaseSet(){
       loaded++;total+=details.length;
     }catch(error){
       failed.push(set.name);
-      console.warn('Set konnte nicht geladen werden:',set.name,error);
+      console.warn('Kartendetails konnten nicht geladen werden:',set.name,error);
     }
   }
   baseApiCards={};
@@ -328,8 +352,9 @@ async function loadGermanBaseSet(){
   }
   allCards=getAllCards();
   if(status){
+    const languageNote=englishFallback?' Gym Heroes und Gym Challenge werden auf Englisch angezeigt, da es keine offiziellen deutschen Ausgaben gibt.':'';
     status.textContent=loaded
-      ? `${loaded} Vintage-Sets geladen · ${total} deutsche Karten verfügbar.${failed.length?' Nicht geladen: '+failed.join(', ')+'.':''}`
+      ? `${loaded} Vintage-Sets geladen · ${total} Karten verfügbar.${languageNote}${failed.length?' Nicht geladen: '+failed.join(', ')+'.':''}`
       : 'Das Kartenarchiv ist gerade nicht erreichbar. Die lokale Demo bleibt spielbar; bitte später erneut laden.';
   }
   renderPacks();
