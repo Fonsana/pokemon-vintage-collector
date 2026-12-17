@@ -145,7 +145,8 @@ function load(){
       state.coins=Number.isFinite(Number(s.coins))?Number(s.coins):500;
       state.inventory=s.inventory;
       state.history=Array.isArray(s.history)?s.history:[];
-      state.dailyRewardDate=s.dailyRewardDate||null;\n      state.dailySpinDate=s.dailySpinDate||null;
+      state.dailyRewardDate=s.dailyRewardDate||null;
+      state.dailySpinDate=s.dailySpinDate||null;
     }
   }catch(e){console.error('Spielstand konnte nicht geladen werden:',e)}
 }
